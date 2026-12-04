@@ -1,0 +1,56 @@
+# ON Solutions - Landing page + painel administrativo (/admin)
+# Mantém o índice na raiz do domínio (evita 403) e envia as páginas HTML pelo
+# renderizador, que aplica SEO, dados estruturados e pixels configurados no painel.
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# robots.txt e sitemap.xml dinâmicos (editados no painel)
+RewriteRule ^robots\.txt$ _on/robots.php [L]
+RewriteRule ^sitemap\.xml$ _on/sitemap.php [L]
+
+# Páginas .html (ex.: /politica-de-privacidade.html)
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^(.+\.html)$ _on/render.php?__f=$1 [L,QSA]
+
+# Pastas com index.html (ex.: / , /lgpd/ , /lp/xxx/)
+RewriteCond %{REQUEST_URI} /$
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteCond %{REQUEST_FILENAME}/index.html -f
+RewriteRule ^(.*)$ _on/render.php?__f=$1index.html [L,QSA]
+</IfModule>
+
+# Nunca expor repositório, documentação e scripts de apoio
+RedirectMatch 404 /\.git
+<FilesMatch "\.(md|ps1|log|bak|sql)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+<FilesMatch "^(gerar-imagens\.js|_check\.txt)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Desempenho (Core Web Vitals ajudam no ranking)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/xml image/svg+xml
+</IfModule>
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/png "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType image/x-icon "access plus 1 year"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+  ExpiresByType text/javascript "access plus 1 week"
+</IfModule>

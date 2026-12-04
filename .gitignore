@@ -1,0 +1,4 @@
+# Dados do painel (configuração salva, estatísticas, tentativas de login)
+/admin/data/*
+!/admin/data/.htaccess
+!/admin/data/.gitkeep
