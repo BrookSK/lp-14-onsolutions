@@ -10,9 +10,17 @@ RewriteEngine On
 RewriteRule ^robots\.txt$ _on/robots.php [L]
 RewriteRule ^sitemap\.xml$ _on/sitemap.php [L]
 
-# Páginas .html (ex.: /politica-de-privacidade.html)
-RewriteCond %{REQUEST_FILENAME} -f
-RewriteRule ^(.+\.html)$ _on/render.php?__f=$1 [L,QSA]
+# URL limpa: quem pedir /pagina.html ou /index.html é redirecionado para /pagina ou /
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s[^\s?]*/index\.html[\s?]
+RewriteRule ^(.*)index\.html$ $1 [R=301,L]
+RewriteCond %{THE_REQUEST} ^[A-Z]+\s[^\s?]*\.html[\s?]
+RewriteRule ^(.+)\.html$ $1 [R=301,L]
+
+# /pagina serve pagina.html (sem mostrar a extensão)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+)$ _on/render.php?__f=$1.html [L,QSA]
 
 # Pastas com index.html (ex.: / , /lgpd/ , /lp/xxx/)
 RewriteCond %{REQUEST_URI} /$

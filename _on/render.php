@@ -11,7 +11,7 @@ function on_page_url(string $rel, bool $main): string
         $c = trim((string)on_cfg('seo.canonical'));
         return $c !== '' ? on_abs($c) : on_base_url();
     }
-    $p = preg_replace('~index\.html$~i', '', $rel);
+    $p = preg_replace('~(index)?\.html$~i', '', $rel);
     return on_base_url() . ltrim($p, '/');
 }
 

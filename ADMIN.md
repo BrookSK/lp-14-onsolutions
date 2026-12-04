@@ -34,8 +34,16 @@ Acrescente ao `server` (ajuste o prefixo se a LP ficar em subpasta):
 ```nginx
 rewrite ^/robots\.txt$  /_on/robots.php  last;
 rewrite ^/sitemap\.xml$ /_on/sitemap.php last;
-location ~ ^/(.+\.html)$ { rewrite ^/(.+\.html)$ /_on/render.php?__f=$1 last; }
-location ~ /$ { if (-f $request_filename/index.html) { rewrite ^/(.*)$ /_on/render.php?__f=$1index.html last; } }
+rewrite ^/(.*)index\.html$ /$1 permanent;
+rewrite ^/(.+)\.html$ /$1 permanent;
+location / {
+  try_files $uri @render;
+}
+location @render {
+  if (-f $document_root$uri.html) { rewrite ^/(.+)$ /_on/render.php?__f=$1.html last; }
+  if (-f $document_root$uri/index.html) { rewrite ^/(.*)$ /_on/render.php?__f=$1index.html last; }
+  return 404;
+}
 location ^~ /admin/data/ { deny all; }
 ```
 
